@@ -39,7 +39,6 @@ class CDaScriptSystem
 
 	std::unordered_map< std::string, DaScript > m_Programs;
 	std::unordered_set< std::string > m_AllProgramsLoaded;
-	das::ModuleGroup m_dasLibGroup;
 };
 
 extern CDaScriptSystem* g_pDaScriptSystem;

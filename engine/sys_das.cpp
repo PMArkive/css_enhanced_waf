@@ -51,7 +51,9 @@ bool CDaScriptSystem::LoadFile( const DasFile& dasFile )
 
 	// See if the script compiles first
 	das::TextPrinter tout;
-	auto program = das::compileDaScript( dasFile.path, das::make_smart< das::FsFileAccess >(), tout, m_dasLibGroup );
+	auto fAccess = das::make_smart< das::FsFileAccess >();
+	das::ModuleGroup libGroup;
+	auto program = das::compileDaScript( dasFile.path, fAccess, tout, libGroup );
 
 	if ( program->failed() )
 	{
@@ -98,7 +100,7 @@ bool CDaScriptSystem::LoadFile( const DasFile& dasFile )
 		return false;
 	}
 
-	if ( !das::verifyCall< void >( fnInit->debugInfo, m_dasLibGroup ) )
+	if ( !das::verifyCall< void >( fnInit->debugInfo, libGroup ) )
 	{
 		DevMsg( "[daScript] Init signature failed for script %s !\n", dasFile.path.c_str() );
 		return false;
@@ -112,7 +114,7 @@ bool CDaScriptSystem::LoadFile( const DasFile& dasFile )
 		return false;
 	}
 
-	if ( !das::verifyCall< void >( fnInit->debugInfo, m_dasLibGroup ) )
+	if ( !das::verifyCall< void >( fnShutdown->debugInfo, libGroup ) )
 	{
 		DevMsg( "[daScript] Shutdown signature failed for script %s !\n", dasFile.path.c_str() );
 		return false;
@@ -145,6 +147,8 @@ void CDaScriptSystem::LoadOrReloadFile( const DasFile& dasFile )
 		}
 
 		DevMsg( "[daScript] Reloading %s ...\n", dasFile.path.c_str() );
+
+		dasProgram->second.ctx->evalWithCatch( dasProgram->second.fnShutdown );
 
 		m_Programs.erase( dasProgram );
 
